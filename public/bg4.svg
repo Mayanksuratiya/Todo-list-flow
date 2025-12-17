@@ -1,0 +1,11 @@
+
+          <svg xmlns="http://www.w3.org/2000/svg" width="800" height="400">
+            <!-- https://grabient.com/HQFgDAnANMDMYA4YCYwhgVgsmIMZlhAEYYEwdgEiYB2fGCMWKY4ZsKWYYimYhEjYYAbC2DZoYIA?style=linearGradient&steps=7&angle=90 -->
+            <defs>
+              <linearGradient id="gradient" x1="0.000" y1="0.500" x2="1.000" y2="0.500">
+        <stop offset="0.000" stop-color="rgb(255, 255, 209)" /><stop offset="0.167" stop-color="rgb(255, 224, 126)" /><stop offset="0.333" stop-color="rgb(255, 83, 30)" /><stop offset="0.500" stop-color="rgb(115, 0, 0)" /><stop offset="0.667" stop-color="rgb(0, 0, 0)" /><stop offset="0.833" stop-color="rgb(0, 45, 47)" /><stop offset="1.000" stop-color="rgb(11, 188, 145)" />
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="800" height="400" fill="url(#gradient)" />
+          </svg>
+        
