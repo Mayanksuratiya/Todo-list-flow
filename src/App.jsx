@@ -1,118 +1,141 @@
-import React, {useState} from 'react';
-import './App.css';
-import {MdDeleteForever, MdEdit} from "react-icons/md";
+import React, { useState, useEffect } from 'react';
+import WaterWave from 'react-water-wave';
+import ThemeSelector from './components/ThemeSelector';
+import TodoInput from './components/TodoInput';
+import TodoItem from './components/TodoItem';
+import FilterBar from './components/FilterBar';
 
 const bgMap = {
-    1: "bg-[url('/bg1.svg')]", 2: "bg-[url('/bg2.svg')]", 3: "bg-[url('/bg3.svg')]", 4: "bg-[url('/bg4.svg')]",
+    1: "/bg1.svg",
+    2: "/bg2.svg",
+    3: "/bg3.svg",
+    4: "/bg4.svg",
 };
 
-
 function App() {
+    const [allTodo, setAllTodo] = useState(() => {
+        const saved = localStorage.getItem('todo-list');
+        return saved ? JSON.parse(saved) : [];
+    });
 
-    const handleEdit = (id) => {
-        const todoToEdit = allTodo.find(todo => todo.id === id)
-        setTodo(todoToEdit.text)
-        setAllTodo(allTodo.filter(todo => todo.id !== id))
-    }
+    const [theme, setTheme] = useState(() => {
+        return parseInt(localStorage.getItem('theme')) || 1;
+    });
+
+    const [filter, setFilter] = useState('all');
+
+    useEffect(() => {
+        localStorage.setItem('todo-list', JSON.stringify(allTodo));
+    }, [allTodo]);
+
+    useEffect(() => {
+        localStorage.setItem('theme', theme);
+    }, [theme]);
+
+    const handleAdd = (text, priority) => {
+        const newTodo = {
+            id: Date.now(),
+            text,
+            priority,
+            completed: false,
+            createdAt: new Date().toISOString()
+        };
+        setAllTodo([newTodo, ...allTodo]);
+    };
+
     const handleDelete = (id) => {
-        setAllTodo(allTodo.filter(todo => todo.id !== id))
-    }
+        setAllTodo(allTodo.filter(todo => todo.id !== id));
+    };
 
-    const handleAdd = () => {
-        setAllTodo([...allTodo, { id: Date.now(), text: Todo }])
-        setTodo("")
-    }
-    const handleChange = (event) => {
-        setTodo(event.target.value)
-    }
-    const handleKeyDown = (event) => {
-        if (event.key === 'Enter') {
-            handleAdd()
-        }
-    }
+    const handleEdit = (id, newText) => {
+        setAllTodo(allTodo.map(todo =>
+            todo.id === id ? { ...todo, text: newText } : todo
+        ));
+    };
 
-    const [Todo, setTodo] = useState('')
-    const [allTodo, setAllTodo] = useState([])
-    const [Theme, setTheme] = useState(1)
+    const handleToggle = (id) => {
+        setAllTodo(allTodo.map(todo =>
+            todo.id === id ? { ...todo, completed: !todo.completed } : todo
+        ));
+    };
 
-     localStorage.setItem('todo' , JSON.stringify(Todo))
+    const filteredTodos = allTodo.filter(todo => {
+        if (filter === 'active') return !todo.completed;
+        if (filter === 'completed') return todo.completed;
+        return true;
+    });
 
-    
-    return (<>
-        <div
-            className={`w-full h-screen flex flex-col justify-center items-center ${bgMap[Theme]} bg-no-repeat bg-cover bg-center relative`}>
+    // Sort by priority (high -> medium -> low) and completion status
+    const priorityOrder = { high: 0, medium: 1, low: 2 };
+    const sortedTodos = [...filteredTodos].sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1;
+        return priorityOrder[a.priority || 'medium'] - priorityOrder[b.priority || 'medium'];
+    });
 
-            {/* Theme selector buttons */}
-            <section className="absolute top-2 right-2 flex gap-2">
-                <button onClick={() => {
-                    setTheme(1);
+    return (
+        <div className="w-full h-screen font-['Outfit'] overflow-hidden">
+            <WaterWave
+                imageUrl={bgMap[theme]}
+                dropRadius={20}
+                perturbance={0.02}
+                resolution={512}
+                style={{ width: '100%', height: '100%', backgroundSize: 'cover' }}
+            >
+                {() => (
+                    <div className="relative w-full h-full overflow-y-auto">
+                        {/* Overlay for readability */}
+                        <div className="fixed inset-0 bg-black/30 backdrop-blur-[2px] pointer-events-none z-0"></div>
 
-                }} className="theme hover:cursor-pointer bg-[url('/bg1.svg')] bg-no-repeat bg-cover bg-center"/>
-                <button onClick={() => {
-                    setTheme(2);
+                        <div className="relative z-10 w-full min-h-full flex flex-col items-center py-12 px-4">
 
-                }} className="theme hover:cursor-pointer bg-[url('/bg2.svg')] bg-no-repeat bg-cover bg-center"/>
-                <button onClick={() => {
-                    setTheme(3);
+                            <ThemeSelector currentTheme={theme} setTheme={setTheme} />
 
-                }} className="theme hover:cursor-pointer bg-[url('/bg3.svg')] bg-no-repeat bg-cover bg-center"/>
-                <button onClick={() => {
-                    setTheme(4);
+                            <header className="text-center mb-10 animate-fade-in-down select-none">
+                                <h1 className="text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-white via-blue-100 to-white drop-shadow-lg mb-2 tracking-tight">
+                                    Just Do It.
+                                </h1>
+                                <p className="text-blue-100/80 text-lg font-light tracking-wide">
+                                    Your tasks, organized and prioritized.
+                                </p>
+                            </header>
 
-                }} className="theme hover:cursor-pointer bg-[url('/bg4.svg')] bg-no-repeat bg-cover bg-center"/>
-            </section>
+                            <main className="w-full max-w-2xl">
+                                <TodoInput onAdd={handleAdd} />
 
-            {/* Heading */}
-            <h1 className="text-6xl text-white mb-6">
-                Just Do It.
-            </h1>
+                                <FilterBar filter={filter} setFilter={setFilter} />
 
-            {/* Input and button */}
-            <section className="flex w-full justify-center gap-2 px-4 ">
-                <input
-                    onChange={handleChange}
-                    onKeyDown={handleKeyDown}
-                    value={Todo}
-                    type="text"
-                    placeholder="I got this"
-                    className="w-[60%] bg-blue-100 text-blue-900 px-4 h-12 rounded-lg"
-                />
-                <button
-                    type="submit"
-                    onClick={handleAdd}
-                    className="bg-blue-100 h-12 w-[100px] rounded-lg hover:bg-blue-900 hover:text-white hover:cursor-pointer transition">
-                    Add task
-                </button>
-            </section>
+                                <div className="space-y-3 pb-20">
+                                    {sortedTodos.length === 0 ? (
+                                        <div className="text-center py-12 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 animate-fade-in select-none">
+                                            <p className="text-white/60 text-lg">
+                                                {filter === 'all'
+                                                    ? "No tasks yet. Add one above to get started!"
+                                                    : `No ${filter} tasks found.`}
+                                            </p>
+                                        </div>
+                                    ) : (
+                                        sortedTodos.map((todo) => (
+                                            <TodoItem
+                                                key={todo.id}
+                                                todo={todo}
+                                                onDelete={handleDelete}
+                                                onEdit={handleEdit}
+                                                onToggle={handleToggle}
+                                            />
+                                        ))
+                                    )}
+                                </div>
+                            </main>
 
-
-            {/* Todo List */}
-            <section className="w-[60%] mt-6 space-y-2 max-h-96 overflow-y-auto">
-                {allTodo.length === 0 ? (
-                    <div className="text-center text-white text-lg opacity-75">
-                        No tasks yet. Add one above!
-                    </div>
-                ) : (
-                    allTodo.map((todo) => (
-                        <div key={todo.id} className="flex w-full bg-blue-100 rounded-lg items-center px-4 py-2 gap-4">
-                            <span className="flex-1 text-blue-900 text-lg">
-                                {todo.text}
-                            </span>
-                            <button onClick={() => handleEdit(todo.id)} className="text-blue-900 hover:text-blue-700 text-2xl">
-                                <MdEdit/>
-                            </button>
-                            <button onClick={() => handleDelete(todo.id)} className="text-blue-900 hover:text-red-600 text-2xl">
-                                <MdDeleteForever/>
-                            </button>
+                            <footer className="fixed bottom-4 text-white/30 text-sm font-light select-none z-20">
+                                Built with React & Tailwind
+                            </footer>
                         </div>
-                    ))
+                    </div>
                 )}
-            </section>
-
+            </WaterWave>
         </div>
-    </>);
+    );
 }
 
 export default App;
-
-
